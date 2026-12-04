@@ -47,4 +47,4 @@ Of the definition of done, items 3, 4, and 5 apply. Item 3 is group 5; no endpoi
 
 - [x] 5.1 Run the whole browser suite (`npm run test:e2e`) in Chromium and WebKit and confirm it passes.
 - [x] 5.2 Run `npm run lint`, `npx tsc --noEmit`, and `npm test`, and confirm they pass.
-- [ ] 5.3 Manual check "T-37 no screen logs a formatting error in development": with `npm run dev`, open each screen from task 1.2 in Spanish and in English. Confirm that neither the browser console nor the server's output shows `FORMATTING_ERROR`, and list each screen and language checked in the pull request description.
+- [x] 5.3 Manual check "T-37 no screen logs a formatting error in development": with `npm run dev`, open each screen from task 1.2 in Spanish and in English. Confirm that neither the browser console nor the server's output shows `FORMATTING_ERROR`, and list each screen and language checked in the pull request description.
