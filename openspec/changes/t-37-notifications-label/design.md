@@ -9,7 +9,7 @@ Today the message meant for the viewport goes to the provider, without its varia
 
 The translation types (`src/i18n/types.d.ts`) give next-intl `typeof en`, where `en` is imported from `en.json`. TypeScript types JSON strings as plain `string`, so it checks keys but not a message's variables. next-intl's Next.js plugin can write a declaration of the English file with each message's exact text (`experimental.createMessagesDeclaration`). With `allowArbitraryExtensions` on, TypeScript reads `en.d.json.ts` in place of `en.json`, and `t()` then requires each message's variables with the right types. The plugin writes the file on `next dev`, `next build`, and `next typegen`, not on `tsc`. CI runs `npx tsc --noEmit` right after `npm ci`, without a build.
 
-The browser tests run against a production build. next-intl's default error handler logs each formatting error to the console with its code, `FORMATTING_ERROR`, in production too.
+The browser tests run against a production build. There, use-intl returns a message called without values as written, without compiling it, so a missing variable raises no error and the page shows the raw text, such as "Notificaciones ({hotkey})". Only the development build compiles every message and logs `FORMATTING_ERROR` through next-intl's default error handler, in the browser and on the server. That is how the ticket's bug was seen.
 
 ## Goals / Non-Goals
 
@@ -18,7 +18,7 @@ The browser tests run against a production build. next-intl's default error hand
 - Both Radix labels come from the translation files, fully formatted.
 - Formatting any message without its variables, or with the wrong kind of value, fails the type check in client and server code alike.
 - The Spanish file can't need a variable that the English file, and so the type check, doesn't know about.
-- A browser test catches a formatting error on any screen, in either language.
+- A browser test catches unformatted text that any screen shows, in either language, and a manual check in development confirms that no screen logs a formatting error.
 
 **Non-Goals:**
 
@@ -52,18 +52,18 @@ The plugin in `next.config.ts` is given `experimental: { createMessagesDeclarati
 - **The committed declaration matches the English file.** The test compares the JSON in `en.d.json.ts` with `en.json`. A message edited without a `next dev` or `next build` afterwards then fails the tests instead of type-checking against old text.
 - **Each Spanish message uses the same variables as its English one.** A small extractor in the test reads the argument names from each ICU message. It handles plain arguments, and `plural` and `select` with their sub-messages, which is all the files use. The test compares the two sets per key, so a Spanish-only variable can't slip past the English-based type check.
 
-### 4. One helper collects console errors by pattern
+### 4. The browser test checks what each screen shows; development is checked by hand
 
-`collectHydrationErrors` in `tests/e2e/support.ts` becomes a thin wrapper over a shared `collectPageErrors(page, pattern)`. A second wrapper, `collectFormattingErrors`, matches `FORMATTING_ERROR`. The new browser test in `app-shell.spec.ts` goes through each screen in Spanish and English and expects no collected errors:
+The browser test in `app-shell.spec.ts` checks what users get from a production build. On each screen, it reads the page's visible text and the accessible names and descriptions that come from attributes (`aria-label`, `title`, `alt`, `placeholder`). It fails if any contains a variable left unfilled (`{` followed by a name and `}`) or any message key from `en.json`, matched as a whole word. Matching whole keys, rather than any dotted word, keeps email addresses and links from matching. One user goes through every screen, for Spanish and then English, with the language set as the page would set it:
 
-- **New user, before onboarding:** Welcome and One last step.
-- **Invitation link:** Invitation.
-- **Seed member:** Lists, the item form, an item page, People, Group, and Profile.
-- **Seed buyer:** To buy and My purchases.
+- **Signed out, with the language cookie:** Welcome and the Invitation screen, from an invitation created by another member.
+- **Signed in before onboarding:** One last step.
+- **A member of their own group, also a buyer in the inviter's group:** Lists, the item form, an item page, People, Group, To buy, My purchases, and Profile. Their own group's lists are read before the buyer membership is added, since the first membership then points to the other group.
 
-It waits for each screen's heading so client components have rendered. The test is run first against the current toast to see it fail.
+The test waits for each screen's level-1 heading, so client components have rendered. "No screen logs a formatting error" is checked by hand in `npm run dev`, in the browser console and the server's output, for the same screens in both languages, and recorded in the pull request. `tests/e2e/support.ts` stays as it was: no console helper is needed.
 
-- *Alternative: fail on every console error.* Other screens may log unrelated errors, such as failed resource loads in tests, which are outside this ticket.
+- *Alternative: collect `FORMATTING_ERROR` from the console in the browser tests.* A production build never logs it (see Context), so the test could never fail.
+- *Alternative: a second Playwright project running `next dev` for this test.* It would see the logged errors, but it adds a second server to CI, and development compiles make it slow and prone to timeouts.
 
 ### 5. Group's tests check both labels exactly
 
@@ -74,4 +74,6 @@ The `toasts` locator in `group.spec.ts` uses the translated, formatted region na
 - [`createMessagesDeclaration` is marked experimental in next-intl] → It only writes a type declaration; the runtime is unchanged. If a future next-intl removes it, the check is lost but the app still works. The T-37 unit test then fails `tsc` through its unused `@ts-expect-error`, so the loss doesn't go unnoticed.
 - [The committed declaration can go stale when someone edits `en.json` without running the app] → The declaration-match unit test fails in CI, and `next dev` or `next build` regenerates it.
 - [Strict types may flag existing calls whose values have the wrong type, for example a string where a plural needs a number] → Each one is a real formatting risk and is fixed here. The ticket is size S; if fixes reach beyond the toast and a handful of call sites, the change is updated before continuing.
+- [The screen scan wouldn't have caught this ticket's bug] → The provider's label shows only in the brief announcement after a toast, and the region used Radix's own English name, so no screen showed raw text at rest. The Group tests in decision 5 cover the toast, the type check covers the cause, and the scan is shown to fail by temporarily calling a message without its variables on a screen. Before the fix, the English region-name test passes too, because Radix's English default matches the English text; the Spanish one shows the bug.
+- [The manual check in development can be skipped] → The pull request lists each screen and language checked, as with design tickets' "Done when" conditions.
 - [Radix's announcement element exists only briefly] → The Group test reads it right after the cancellation, using Playwright's retrying assertions, as the existing T-08 toast test does for the live region.

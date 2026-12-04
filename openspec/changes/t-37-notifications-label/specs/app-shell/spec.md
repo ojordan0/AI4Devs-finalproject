@@ -4,12 +4,19 @@
 
 Every screen, inside and outside the app shell, SHALL format each translated text with every variable it needs, so no screen logs a formatting error, in the browser or on the server, in Spanish or English, and no screen shows a message key instead of its text (FR-37; docs/08-WORK-TICKETS.md, T-37). Formatting a text without its variables SHALL fail the project's checks before it is merged.
 
-#### Scenario: T-37 no screen logs a formatting error in Spanish or English
+#### Scenario: T-37 no screen shows an unformatted text in Spanish or English
 
-- **GIVEN** a member and a buyer of the seed group, with Spanish and then English as their language, and a new user for the screens before onboarding (docs/08-WORK-TICKETS.md, T-37)
-- **WHEN** they open Welcome, One last step, an invitation, Lists, the item form, an item page, People, Group, To buy, My purchases, and Profile, in Chromium and in WebKit
-- **THEN** no page logs a formatting error
-- Verified by a browser test with the scenario's name, which fails when the page logs a formatting error.
+- **GIVEN** a user with Spanish and then English as their language: signed out, then signed in before onboarding, then a member of their own group and a buyer in another (docs/08-WORK-TICKETS.md, T-37)
+- **WHEN** they open Welcome, an invitation, One last step, Lists, the item form, an item page, People, Group, To buy, My purchases, and Profile, in Chromium and in WebKit
+- **THEN** no screen's text or accessible names contain a variable left unfilled, such as `{name}`, or a message key
+- Verified by a browser test with the scenario's name. A production build shows a text formatted without its variables as written instead of logging an error, so the test checks what the screen shows.
+
+#### Scenario: T-37 no screen logs a formatting error in development
+
+- **GIVEN** the app running in development, where formatting errors are logged (docs/08-WORK-TICKETS.md, T-37)
+- **WHEN** each screen in the scenario above is opened in Spanish and in English
+- **THEN** neither the browser console nor the server's output shows a formatting error
+- Verified by a documented manual check, recorded in the pull request.
 
 #### Scenario: T-37 a text formatted without its variables fails a test
 
