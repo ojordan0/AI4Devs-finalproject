@@ -60,7 +60,7 @@ The whole test suite runs the same way on a developer's machine and in CI. It ne
 | Data access and database | Constraint tests (T-02); every CI run applies all migrations to an empty database. |
 | Link lookup (milestone 2) | Unit tests of the address check with fake DNS answers; integration tests with a fake fetcher that returns sample pages and images, which sharp processes for real. |
 | Daily email job (milestone 2) | Integration tests that run the job twice and late, and check the captured emails (BR-31). |
-| Translations | Unit tests that the Spanish and English message files have the same keys and the same variables in each message. The type check verifies that every call passes its message's variables, against a declaration of the English file that next-intl writes, and a unit test that the declaration matches the file. Browser tests in both languages, including one that no screen shows a variable left unfilled or a message key. |
+| Translations | Unit tests that the Spanish and English message files have the same keys and the same variables, of the same kinds, in each message, and that every message formats in both languages. The type check verifies that every call passes its message's variables, against a declaration of the English file that next-intl writes, and a unit test that the declaration matches the file. Browser tests in both languages, including one that no screen shows a variable left unfilled or a message key. |
 
 ### 2.3 Test data and isolation
 

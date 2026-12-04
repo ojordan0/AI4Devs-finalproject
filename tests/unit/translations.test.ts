@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 
 import en from "../../src/i18n/en.json";
 import es from "../../src/i18n/es.json";
+import { translator } from "../../src/server/translate";
 
 // Both languages need every message (FR-37; docs/07-SECURITY-AND-TESTING.md,
-// section 2.2), with the same variables, and TypeScript checks each call's
-// variables against the English file (design decision 3 of the T-37 change).
+// section 2.2), with the same variables of the same kinds, and each one must
+// format; TypeScript checks each call's variables against the English file
+// (design decision 3 of the T-37 change).
 
 function keys(messages: object, prefix = ""): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
@@ -30,14 +32,23 @@ function messageAt(messages: object, key: string): string {
   return value;
 }
 
+/** An argument's kind: `plain` for `{name}`, else its type, such as `plural`. */
+type ArgumentKinds = Record<string, string>;
+
 /**
- * The names of an ICU message's arguments, including those inside `plural`
- * and `select` options: `{hasName, select, yes {Hi {name},} other {Hi,}}`
- * gives `hasName` and `name`. It reads the forms the message files use, which
- * have no quoting and no tags.
+ * The arguments of an ICU message and their kinds, including those inside
+ * `plural` and `select` options: `{hasName, select, yes {Hi {name},} other
+ * {Hi,}}` gives `hasName: select` and `name: plain`. It reads the forms the
+ * message files use, and throws on anything else, such as quoting, so a
+ * message it can't read fails the tests instead of being skipped.
  */
-function argumentNames(message: string): string[] {
-  const names = new Set<string>();
+function messageArguments(message: string): ArgumentKinds {
+  if (/'[{}#|']/.test(message)) {
+    throw new Error(
+      `"${message}" uses ICU quoting, which this reader can't read.`,
+    );
+  }
+  const kinds: ArgumentKinds = {};
   let at = 0;
 
   function read(pattern: RegExp): string {
@@ -61,9 +72,13 @@ function argumentNames(message: string): string[] {
 
   /** Reads an argument after its `{`, up to and including its `}`. */
   function argument() {
-    names.add(read(/^\s*(\w+)\s*/));
-    if (read(/^[,}]/) === "}") return;
+    const name = read(/^\s*(\w+)\s*/);
+    if (read(/^[,}]/) === "}") {
+      kinds[name] ??= "plain";
+      return;
+    }
     const type = read(/^\s*(\w+)\s*/);
+    kinds[name] = type;
     if (["plural", "select", "selectordinal"].includes(type)) {
       read(/^,\s*(?:offset:\d+\s*)?/);
       while (read(/^\s*([^\s{}]+\s*\{|\})/) !== "}") {
@@ -77,7 +92,27 @@ function argumentNames(message: string): string[] {
   }
 
   text();
-  return [...names].sort();
+  if (at !== message.length) {
+    throw new Error(`"${message}" has a "}" with no "{" at ${at}.`);
+  }
+  return kinds;
+}
+
+/** The arguments as sorted `name: kind` pairs, for comparing two messages. */
+function argumentList(message: string): string[] {
+  return Object.entries(messageArguments(message))
+    .map(([name, kind]) => `${name}: ${kind}`)
+    .sort();
+}
+
+/** A value of the right kind for each argument: a number where ICU needs one. */
+function sampleValues(kinds: ArgumentKinds): Record<string, string | number> {
+  return Object.fromEntries(
+    Object.entries(kinds).map(([name, kind]) => [
+      name,
+      ["plural", "selectordinal", "number"].includes(kind) ? 1 : "other",
+    ]),
+  );
 }
 
 describe("translation files", () => {
@@ -127,8 +162,8 @@ describe("translation files", () => {
 
   it("T-37 each Spanish message uses the same variables as its English one", () => {
     const differences = keys(en).flatMap((key) => {
-      const english = argumentNames(messageAt(en, key));
-      const spanish = argumentNames(messageAt(es, key));
+      const english = argumentList(messageAt(en, key));
+      const spanish = argumentList(messageAt(es, key));
       return english.join() === spanish.join()
         ? []
         : [{ key, english, spanish }];
@@ -137,19 +172,60 @@ describe("translation files", () => {
     expect(differences).toEqual([]);
   });
 
-  it("T-37 the variable reader finds arguments inside plural and select", () => {
-    expect(argumentNames("Hello")).toEqual([]);
-    expect(argumentNames("Added: {name}")).toEqual(["name"]);
+  it("T-37 every message formats in both languages without errors", () => {
+    // A production build shows a message that fails to format as written, so
+    // each one is formatted here, with values of the kinds its arguments need.
+    const errors: string[] = [];
+    for (const [language, messages] of [
+      ["en", en],
+      ["es", es],
+    ] as const) {
+      const t = createTranslator({
+        locale: language,
+        messages,
+        onError: (error) => errors.push(`${language} ${error.message}`),
+      }) as unknown as (
+        key: string,
+        values?: Record<string, string | number>,
+      ) => string;
+      for (const key of keys(en)) {
+        t(key, sampleValues(messageArguments(messageAt(en, key))));
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  it("T-37 the variable reader finds arguments and their kinds", () => {
+    expect(argumentList("Hello")).toEqual([]);
+    expect(argumentList("Added: {name}")).toEqual(["name: plain"]);
     expect(
-      argumentNames(
+      argumentList(
         "{count, plural, =0 {Today} one {In 1 day} other {In # days}}",
       ),
-    ).toEqual(["count"]);
+    ).toEqual(["count: plural"]);
     expect(
-      argumentNames(
+      argumentList(
         "{hasName, select, yes {Hi {name},} other {Hi,}} {inviter} invited you",
       ),
-    ).toEqual(["hasName", "inviter", "name"]);
-    expect(argumentNames("{count, number} of {max}")).toEqual(["count", "max"]);
+    ).toEqual(["hasName: select", "inviter: plain", "name: plain"]);
+    expect(argumentList("{count, number} of {max}")).toEqual([
+      "count: number",
+      "max: plain",
+    ]);
+    expect(() => messageArguments("}{name}")).toThrow();
+    expect(() => messageArguments("Use '{name}'")).toThrow();
+  });
+
+  it("T-37 the server translator requires a message's variables", () => {
+    const t = translator("en", "common");
+    // Never called: the type check fails on the call inside, and if it ever
+    // stops failing, this directive is unused and fails the type check itself.
+    const withoutVariables = () =>
+      // @ts-expect-error `notifications` needs `hotkey`.
+      t("notifications");
+
+    expect(withoutVariables).toBeTypeOf("function");
+    expect(t("notifications", { hotkey: "F8" })).toBe("Notifications (F8)");
   });
 });
