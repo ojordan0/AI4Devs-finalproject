@@ -3,14 +3,17 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   addMember,
   addMemberGroup,
+  chooseLanguage,
   createItem,
   expectNoAccessibilityViolations,
   holdScreen,
+  inviteFromNewMember,
   type Language,
   messages,
   myGroup,
   sameOrigin,
   setItemStatus,
+  signInAs,
   signInAsSeedUser,
   signUpOnboarded,
 } from "./support";
@@ -746,5 +749,101 @@ test.describe("languages and accessibility", () => {
     await expect(screen.avatar).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(screen.tab("lists")).toBeFocused();
+  });
+});
+
+/** Every message key in the English file, such as `common.notifications`. */
+function messageKeys(messages: object, prefix = ""): string[] {
+  return Object.entries(messages).flatMap(([key, value]) =>
+    typeof value === "object" && value !== null
+      ? messageKeys(value, `${prefix}${key}.`)
+      : [`${prefix}${key}`],
+  );
+}
+
+const keyPatterns = messageKeys(messages.en).map(
+  (key) => new RegExp(`(?<![\\w.])${key.replaceAll(".", "\\.")}(?![\\w.])`),
+);
+
+/** An ICU variable left in the text: `{name}`, or `{count, plural, …`. */
+const unfilledVariable = /\{[A-Za-z_]\w*\s*[,}]/g;
+
+/**
+ * What a production build shows for a text formatted without its variables:
+ * each unfilled variable and each message key in the page's visible text and
+ * in the attributes that give accessible names and descriptions.
+ */
+async function unformattedTexts(page: Page): Promise<string[]> {
+  const texts = await page.evaluate(() => [
+    document.title,
+    document.body.innerText,
+    ...Array.from(
+      document.querySelectorAll("[aria-label], [title], [alt], [placeholder]"),
+      (element) =>
+        ["aria-label", "title", "alt", "placeholder"]
+          .map((name) => element.getAttribute(name) ?? "")
+          .join("\n"),
+    ),
+  ]);
+  const text = texts.join("\n");
+  return [
+    ...(text.match(unfilledVariable) ?? []),
+    ...keyPatterns.flatMap((pattern) => text.match(pattern) ?? []),
+  ];
+}
+
+test.describe("translations", () => {
+  test("T-37 no screen shows an unformatted text in Spanish or English", async ({
+    page,
+    request,
+  }) => {
+    test.slow();
+
+    /** Opens a screen, waits until it has rendered, and checks what it shows. */
+    async function check(language: Language, path: string) {
+      await open(page, path);
+      await expect(
+        page.getByRole("heading", { level: 1 }).first(),
+      ).toBeVisible();
+      expect(await unformattedTexts(page), `${language} ${path}`).toEqual([]);
+    }
+
+    for (const language of ["es", "en"] as const) {
+      await page.context().clearCookies();
+      await chooseLanguage(page, language);
+      // The inviter's group is where the user below is also a buyer.
+      const invitation = await inviteFromNewMember(
+        request,
+        { type: "member" },
+        language,
+      );
+
+      // Signed out.
+      await check(language, "/");
+      await check(language, invitation.path);
+
+      // Signed in, before onboarding.
+      await signInAs(page);
+      await check(language, "/onboarding");
+
+      // A member of their own group and a buyer in the inviter's group. Their
+      // lists are read first: afterwards, the first membership may be the other group.
+      const email = await signUpOnboarded(page, { language });
+      const { lists } = await myGroup(page);
+      await addMember(email, invitation.groupId, "buyer");
+      const item = await createItem(page, lists[0]!.id, { name: "Toalla" });
+      for (const path of [
+        "/lists",
+        "/items/new",
+        `/items/${item.id}`,
+        "/people",
+        "/group",
+        "/to-buy",
+        "/purchases",
+        "/profile",
+      ]) {
+        await check(language, path);
+      }
+    }
   });
 });

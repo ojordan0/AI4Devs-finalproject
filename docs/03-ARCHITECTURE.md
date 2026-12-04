@@ -1,6 +1,6 @@
 # Architecture
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.9 · **Date:** November 10, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.10 · **Date:** December 4, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -234,7 +234,7 @@ Planned layout of the repository:
 │   │   ├── adapters/             storage/, email/ (with React Email templates), link-lookup/; production and local versions
 │   │   └── http/                 Error format, request checks, rate limiter
 │   ├── shared/                   Zod schemas, types, and limits (BR-32) used by browser and server
-│   └── i18n/                     es.json and en.json message files
+│   └── i18n/                     es.json and en.json message files, and en.d.json.ts: the English file's type declaration, which next-intl writes on `next dev` and `next build` and is committed so the type check can run without a build
 ├── tests/
 │   ├── unit/                     Business rules
 │   ├── integration/              API endpoints against a real database

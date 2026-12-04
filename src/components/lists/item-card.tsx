@@ -66,7 +66,7 @@ export function ItemCard({
               </span>
             )}
             <span className="bg-secondary text-secondary-foreground rounded-sm px-2 py-0.5 font-medium">
-              {t("quantity", { count: item.quantity })}
+              {t("quantity", { count: String(item.quantity) })}
             </span>
           </span>
         </span>

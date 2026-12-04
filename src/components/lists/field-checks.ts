@@ -50,7 +50,8 @@ export function useFieldMessage() {
   const t = useTranslations("fieldMessages");
   return useCallback(
     (field: CheckedField, error: FieldError | string): string => {
-      if (error === "too_long") return t("tooLong", { max: MAX[field] });
+      if (error === "too_long")
+        return t("tooLong", { max: String(MAX[field]) });
       switch (field) {
         case "name":
           return t("nameRequired");
@@ -59,7 +60,7 @@ export function useFieldMessage() {
         case "quantity":
           return t("quantityInvalid");
         case "notes":
-          return t("tooLong", { max: MAX.notes });
+          return t("tooLong", { max: String(MAX.notes) });
       }
     },
     [t],
