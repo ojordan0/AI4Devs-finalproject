@@ -36,7 +36,7 @@ export function PendingInvitations({
   return (
     <div className="border-border flex flex-col gap-3 border-t pt-4">
       <h2 className="text-label-lg text-muted-foreground">
-        {t("pendingInvitations", { count: invitations.length })}
+        {t("pendingInvitations", { count: String(invitations.length) })}
       </h2>
       <ul className="flex flex-col gap-3">
         {invitations.map((invitation) => (

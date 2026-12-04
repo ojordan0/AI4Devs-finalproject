@@ -1,6 +1,6 @@
 # UX design
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.13 · **Date:** November 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.14 · **Date:** December 4, 2026
 
 Part of the project documentation ([readme](../readme.md)). IDs (`BR`, `FR`, `E`, `US`, `AC`) are defined in the [PRD](01-PRD.md).
 
@@ -454,6 +454,8 @@ The same page serves everyone. The example shows the buyer who reserved the item
 | Create | Crear |
 | Cancel | Cancelar |
 | Close | Cerrar |
+| Notification | Notificación |
+| Notifications (F8) | Notificaciones (F8) |
 | Type what you want… | Escribe lo que quieres… |
 | Add | Agregar |
 | Added: {name} | Agregado: {nombre} |
