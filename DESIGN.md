@@ -116,7 +116,7 @@ Part of the project documentation ([readme](readme.md)). This document owns the 
 This design system delivers a reassuring, human-centric assisted shopping experience built for older adults, cross-border family shoppers, and users with low digital literacy. Trust is established not through decorative flair, but through legibility, generous touch targets, immediate status comprehension, and interactions that never leave a user feeling trapped or confused.
 
 The visual style is **Warm Modern Utilitarianism**:
-- **Radical Clarity**: Every control states what it does. There are no icon-only controls: action buttons pair an icon with a text label, and filter chips and menu items may be text only. There are no fragile micro-gestures, and no floating form labels that vanish or shrink when tapped.
+- **Radical Clarity**: Every control states what it does. There are no icon-only controls, except the header's avatar, which opens Profile ([Navigation](#navigation)): action buttons pair an icon with a text label, and filter chips and menu items may be text only. There are no fragile micro-gestures, and no floating form labels that vanish or shrink when tapped.
 - **Supportive Tactility**: Interactive controls are 48px to 56px tall, with friendly rounded corners and borders that clearly separate interactive regions.
 - **Multimodal Feedback**: Visual cues never rely on color alone. Statuses, state changes, and warnings combine color with an icon and plain-language text.
 - **Calm Resilience**: Undo patterns and one-tap bridges to WhatsApp protect users from costly mistakes.

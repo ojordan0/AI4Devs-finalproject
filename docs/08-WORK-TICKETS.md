@@ -90,7 +90,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 | T-22 | [#65](https://github.com/ojordan0/AI4Devs-finalproject/issues/65) | One last step design | E-08 | None | Design | 1 | D2 | S | T-20, T-04 | `feat/t-22-design-one-last-step` |
 | T-23 | [#66](https://github.com/ojordan0/AI4Devs-finalproject/issues/66) | Invitation design | E-08 | None | Design | 2 | D3 | S | T-20, T-08 | `feat/t-23-design-invitation` |
 | T-24 | [#67](https://github.com/ojordan0/AI4Devs-finalproject/issues/67) | Lists design | E-08 | None | Design | 3 | D2 | M | T-20, T-10 | `feat/t-24-design-lists` |
-| T-25 | [#68](https://github.com/ojordan0/AI4Devs-finalproject/issues/68) | Item form design | E-08 | None | Design | 3 | D3 | M | T-20, T-10, T-13 | `feat/t-25-design-item-form` |
+| T-25 | [#68](https://github.com/ojordan0/AI4Devs-finalproject/issues/68) | Item form design | E-08 | None | Design | 3 | D3 | M | T-20, T-10, T-13, T-38 | `feat/t-25-design-item-form` |
 | T-26 | [#69](https://github.com/ojordan0/AI4Devs-finalproject/issues/69) | Item page design | E-08 | None | Design | 5 | D3 | M | T-20, T-12, T-13, T-14, T-16 | `feat/t-26-design-item-page` |
 | T-27 | [#70](https://github.com/ojordan0/AI4Devs-finalproject/issues/70) | People design | E-08 | None | Design | 3 | D3 | M | T-20, T-13 | `feat/t-27-design-people` |
 | T-28 | [#71](https://github.com/ojordan0/AI4Devs-finalproject/issues/71) | Group design | E-08 | None | Design | 5 | D3 | S | T-20, T-08, T-15 | `feat/t-28-design-group` |
@@ -464,7 +464,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 ### T-25 Item form design
 
-**Epic:** E-08 · **Stories:** None · **Type:** Design · **Increment:** 3 · **Delivery:** D3 · **Size:** M · **Depends on:** T-20, T-10, T-13
+**Epic:** E-08 · **Stories:** None · **Type:** Design · **Increment:** 3 · **Delivery:** D3 · **Size:** M · **Depends on:** T-20, T-10, T-13, T-38
 
 **Goal:** The item form looks like its approved Stitch screen.
 
@@ -472,7 +472,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 **Stitch folders:** `design/stitch/05-item-form`, with the differences to ignore listed in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
-**Done when:** the screen follows DESIGN.md and its Stitch screen, and all tests pass.
+**Done when:** the screen follows DESIGN.md and its Stitch screen; the item form's Back (`item-form-screen.tsx`) shows the arrow with the `item.back` text from the existing translation key; and all tests pass.
 
 ### T-26 Item page design
 
@@ -484,7 +484,7 @@ Issue descriptions contain the goal, the related stories, and the acceptance cri
 
 **Stitch folders:** `design/stitch/06-item-page`, with the differences to ignore listed in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
-**Done when:** the screen follows DESIGN.md and its Stitch screen, and all tests pass.
+**Done when:** the screen follows DESIGN.md and its Stitch screen; the item page's Back shows the arrow with the `item.back` text, as in the Stitch screen, and More actions shows its icon with the `item.moreActions` text, both from the existing translation keys; and all tests pass.
 
 ### T-27 People design
 
