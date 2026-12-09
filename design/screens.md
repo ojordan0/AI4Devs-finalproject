@@ -1,6 +1,6 @@
 # Screens and Stitch folders
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.4 · **Date:** November 16, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.5 · **Date:** December 8, 2026
 
 Part of the project documentation ([readme](../readme.md)). Maps each screen in [UX §2.3](../docs/02-UX-DESIGN.md#23-screens), and each state the code builds, to its route, its components, its Stitch folder in [design/stitch/](stitch/), and its tickets in [Work tickets](../docs/08-WORK-TICKETS.md#3-ticket-overview). How to use the Stitch folders, and the differences to ignore in each, are in [DESIGN.md, Using the Stitch Screens](../DESIGN.md#using-the-stitch-screens).
 
@@ -41,7 +41,7 @@ Part of the project documentation ([readme](../readme.md)). Maps each screen in 
 | 10 My purchases | `/purchases` | — (shows `src/app/(app)/placeholder-screen.tsx`) | `10-my-purchases` | — → T-30 | Not built | Placeholder |
 | 11 Mark as shipped | — | — | `11-mark-as-shipped` | — → T-31 | Not built | Placeholder |
 | 6 Item page: "No lo pude comprar" sheet | — | — | None | — → T-33 | Not built | Placeholder |
-| 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Placeholder |
+| 12 Profile | `/profile` | `src/app/(app)/profile/page.tsx`, `src/app/(app)/profile/profile-form.tsx` | `12-profile` | T-04 → T-32 | Reskin | Restyled |
 
 ## States
 
