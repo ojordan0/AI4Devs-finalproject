@@ -34,7 +34,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Page translations (design decision 6 of the T-04 change).
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+// Page translations (design decision 6 of the T-04 change). The plugin also
+// writes src/i18n/en.d.json.ts on `next dev` and `next build`, which gives
+// TypeScript each English message's exact text, so a message called without
+// its variables fails the type check (design decision 2 of the T-37 change).
+const withNextIntl = createNextIntlPlugin({
+  requestConfig: "./src/i18n/request.ts",
+  experimental: { createMessagesDeclaration: "./src/i18n/en.json" },
+});
 
 export default withNextIntl(nextConfig);

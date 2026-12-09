@@ -32,7 +32,7 @@ export function CharacterCount({
               : "text-body-md text-muted-foreground"
           }
         >
-          {t("characterCount", { count: length, max })}
+          {t("characterCount", { count: String(length), max: String(max) })}
           {reached && ` · ${t("limitReached")}`}
         </p>
       )}

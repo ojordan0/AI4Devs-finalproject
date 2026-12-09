@@ -48,7 +48,7 @@ export function ItemPage({
               {t("for", { name: item.recipient.name })}
             </span>
           )}
-          <span>{t("quantity", { count: item.quantity })}</span>
+          <span>{t("quantity", { count: String(item.quantity) })}</span>
         </p>
       </div>
       {item.notes && (

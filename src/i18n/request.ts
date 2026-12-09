@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import type { Messages } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 
 import { getSessionUser } from "../server/auth";
@@ -18,7 +19,11 @@ import { formats, TIME_ZONE } from "./formats";
 // the T-04 change). Dates and numbers are formatted in the same language
 // (FR-38).
 
-const messages = { en, es } as const;
+// TypeScript reads each English text exactly (en.d.json.ts) and the Spanish ones
+// as plain strings. The Spanish file is given the English file's type: unit
+// tests check that both have the same keys and the same variables
+// (tests/unit/translations.test.ts).
+const messages: Record<Language, Messages> = { en, es: es as Messages };
 
 export async function pageLanguage(): Promise<Language> {
   const user = await getSessionUser();

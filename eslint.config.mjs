@@ -14,6 +14,8 @@ const eslintConfig = [
       "next-env.d.ts",
       "openspec/**",
       "playwright-report/**",
+      // Written by next-intl's plugin from en.json.
+      "src/i18n/en.d.json.ts",
       "test-results/**",
     ],
   },

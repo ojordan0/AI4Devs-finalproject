@@ -183,7 +183,7 @@ export function FilteredItems({
                 )}
                 aria-hidden
               />
-              {t("shipped", { count: shipped.length })}
+              {t("shipped", { count: String(shipped.length) })}
             </button>
           </h2>
           <ul

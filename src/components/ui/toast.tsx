@@ -18,8 +18,15 @@ import { cn } from "./utils";
 // at a time, a new one replacing the last, announced politely, and closing
 // after 5 seconds, waiting while the pointer is over it or it has focus.
 // Errors never use it. The provider is mounted once, in the app shell.
+//
+// Radix takes two labels, both translated: the provider's is read before each
+// toast ("Notificación Invitación cancelada"), and the viewport's names the
+// notifications region with the shortcut that moves focus to it.
 
 const DURATION_IN_MS = 5000;
+
+/** The shortcut to the notifications region: Radix's default, F8. */
+const HOTKEY = ["F8"];
 
 type ShownToast = { id: number; message: string };
 
@@ -46,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <ToastPrimitive.Provider
         duration={DURATION_IN_MS}
         swipeDirection="down"
-        label={t("notifications")}
+        label={t("notification")}
       >
         {children}
         {toast && (
@@ -73,6 +80,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           </ToastPrimitive.Root>
         )}
         <ToastPrimitive.Viewport
+          hotkey={HOTKEY}
+          label={t("notifications", { hotkey: HOTKEY.join("+") })}
           className={cn(
             "fixed z-50 flex flex-col outline-none",
             // Below 768px: full width inside the page margins, 16px above the bottom bar.

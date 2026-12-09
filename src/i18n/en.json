@@ -14,6 +14,7 @@
     "tryAgain": "Try again",
     "cancel": "Cancel",
     "close": "Close",
+    "notification": "Notification",
     "notifications": "Notifications ({hotkey})",
     "membershipTypes": {
       "member": "Member",

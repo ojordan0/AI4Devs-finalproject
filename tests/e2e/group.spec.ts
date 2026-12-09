@@ -18,6 +18,11 @@ import {
 
 test.use({ locale: "en-US" });
 
+/** The notifications region's name: the translated text with its F8 shortcut. */
+function notificationsRegion(language: Language) {
+  return messages[language].common.notifications.replace("{hotkey}", "F8");
+}
+
 function group(page: Page, language: Language = "en") {
   const t = messages[language];
   return {
@@ -37,9 +42,7 @@ function group(page: Page, language: Language = "en") {
         name: t.group.pendingInvitations.replace("{count}", String(count)),
       }),
     cancel: page.getByRole("button", { name: t.group.cancelInvitation }),
-    toasts: page.getByRole("region", {
-      name: /^(Notifications|Notificaciones)/,
-    }),
+    toasts: page.getByRole("region", { name: notificationsRegion(language) }),
   };
 }
 
@@ -282,6 +285,46 @@ test("T-08 the toast closes by itself or with Close", async ({ page }) => {
 });
 
 for (const language of ["es", "en"] as const) {
+  test(`T-37 the notifications region is named in the page's language (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    const screen = group(page, language);
+
+    await page.goto("/group");
+
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // Exactly one region, named with the whole text: no English default.
+    await expect(page.getByRole("region", { name: /notifica/i })).toHaveCount(
+      1,
+    );
+    await expect(screen.toasts).toHaveAccessibleName(
+      notificationsRegion(language),
+    );
+  });
+
+  test(`T-37 a toast is announced after the translated word for a notification (${language})`, async ({
+    page,
+  }) => {
+    await signUpOnboarded(page, { language });
+    await createInvitation(page.request, { type: "buyer" });
+    const screen = group(page, language);
+    await page.goto("/group");
+    await expect(screen.pendingHeading(1)).toBeVisible();
+
+    await screen.cancel.click();
+
+    // Radix reads its label and then the toast's text (without Close), from a
+    // status element that stays for about a second.
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: screen.t.group.invitationCancelled }),
+    ).toHaveText(
+      `${screen.t.common.notification} ${screen.t.group.invitationCancelled}`,
+    );
+  });
+
   test(`T-08 Group has no accessibility violations (${language})`, async ({
     page,
   }) => {
