@@ -222,7 +222,7 @@ Every interactive element shows a visible focus ring on keyboard focus: `focus-v
 - **WhatsApp**: `#15803D` fill, white text, message icon, text "Escribir por WhatsApp"; at least `52px` tall.
 - **Destructive**: `#FEF2F2` surface, `#991B1B` text, `1.5px` `#FCA5A5` border. Signing out is not a destructive action and uses the secondary style.
 - **Google**: the secondary style at `52px`, with Google's four-color "G" drawn in the code, since `lucide-react` has no brand logos.
-- **Disabled and Busy**: A disabled button drops to 60% opacity. While its action runs, its text says what is happening; One last step's **Continue** also shows a spinning loader when the user hasn't asked for less motion.
+- **Disabled and Busy**: A disabled button drops to 60% opacity and ignores taps. While its action runs, a button is disabled or marked busy for screen readers. Save, Sign out, Continue with Google, and One last step's **Continue** also change their text to say what is happening, and **Continue** shows a spinning loader when the user hasn't asked for less motion.
 
 ### Status Chips
 - **Shape**: `rounded-full`, at least `32px` tall, padding `6px 14px`.
@@ -272,9 +272,9 @@ Confirms an action that succeeded, with the message that action defines; when it
 - **Close**: A **Cerrar** button with an X icon and its text, at least `48px × 48px`.
 
 ### Dropdown Menu
-Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in `radix-ui`, and used by the group selector and the list menu.
+Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in `radix-ui`, and used by the group selector, the list menu, and the item page's menu.
 - **Style**: A white popover with a `1.5px` `#CBD5E1` border, `16px` radius, `6px` padding, and the Level 2 shadow. It is at least `224px` wide, never wider than the screen less `32px`, and scrolls when it is taller than the space available.
-- **Items**: At least `48px` tall, `body-lg` medium text, highlighted in `#F1F5F9`. In a group of choices, the chosen item is `#0D5F4D` with a check mark on its left. A `1px` `#CBD5E1` line separates groups, and a group label uses `body-md` semibold `#334155` text.
+- **Items**: At least `48px` tall, `body-lg` medium text, highlighted in `#F1F5F9`. In a group of choices, the chosen item's text and the check mark on its left are `#0D5F4D`. A `1px` `#CBD5E1` line separates groups, and a group label uses `body-md` semibold `#334155` text.
 - **List Menu** (Lists): The list's heading opens the menu. It is a full-width box at least `64px` tall, styled like the [tinted bar](#collapsible-groups--sheets), with a `body-md` caption over the list name in `headline-xl-mobile` (`headline-xl` from 768px) bold, and a chevron that turns over while the menu is open. The menu lists the group's lists and ends with New list.
 
 ### Alerts & Callouts
@@ -288,7 +288,7 @@ Welcome and One last step open with a square `#0D5F4D` tile holding a white shop
 
 ### Screen States
 The shared states from [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors), in `src/components/screen-states.tsx`, and the loading skeleton.
-- **Empty State**: A centered card (`16px` radius, `32px` padding above and below, `20px` at the sides) with the icon in a `56px` `#ECFDF5` circle, guidance in `body-xl`, and an optional action button. From 1024px, the item side of Lists shows it as a slot for the item page instead: a `2px` dashed border on the canvas color, no shadow, and as tall as the screen allows.
+- **Empty State**: A centered card (`16px` radius, `32px` padding above and below, `20px` at the sides) with the icon in a `56px` `#ECFDF5` circle, guidance in `body-xl`, and an optional action button. From 1024px, the item side of Lists shows it as a slot for the item page instead: a `2px` dashed border on the canvas color, no shadow, and `28rem` tall, or the screen's height less `8rem` when that is shorter.
 - **Not Available**: The same answer for an address that doesn't exist and one the user can't see (BR-13), with no card: a `48px` slashed-circle icon in `#334155`, the message as a `headline-lg` heading, and a primary button to the user's main screen.
 - **No Group Notice**: Shown above every screen to a user with no active membership (BR-11, FR-08): a `#EFF6FF` box with a `1.5px` border in `#1E3A8A` at 30% opacity, `16px` radius, `16px` padding, a `24px` people icon, a `body-xl` semibold line, and a `body-lg` line.
 - **Loading Skeleton** (`src/components/ui/skeleton.tsx`): `#F1F5F9` blocks, with a `12px` radius unless a shape needs another, in the shapes of the content they stand in for, so nothing moves when it loads. They pulse only when the user hasn't asked for less motion and are hidden from screen readers. On Lists they mirror the list menu, the quick-add card, two filter rows, and three item cards, and the screen tells screen readers it is loading.
