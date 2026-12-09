@@ -104,7 +104,7 @@ spacing:
 
 # Design system: Warm Utilitarian Care
 
-**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.5 · **Date:** November 15, 2026
+**Assisted Shopping Platform: ComproParaTi** · **Version:** 1.6 · **Date:** December 8, 2026
 
 Part of the project documentation ([readme](readme.md)). This document owns the visual design: tokens, components, and layout. Behavior, screens, and interface text are defined in [UX design](docs/02-UX-DESIGN.md) and the [PRD](docs/01-PRD.md); where they differ from this document or from the Stitch screens, they take precedence.
 
@@ -116,7 +116,7 @@ Part of the project documentation ([readme](readme.md)). This document owns the 
 This design system delivers a reassuring, human-centric assisted shopping experience built for older adults, cross-border family shoppers, and users with low digital literacy. Trust is established not through decorative flair, but through legibility, generous touch targets, immediate status comprehension, and interactions that never leave a user feeling trapped or confused.
 
 The visual style is **Warm Modern Utilitarianism**:
-- **Radical Clarity**: Every control states what it does. Every button and interactive trigger pairs an icon with a text label; there are no icon-only controls, no fragile micro-gestures, and no floating form labels that vanish or shrink when tapped.
+- **Radical Clarity**: Every control states what it does. There are no icon-only controls, except the header's avatar, which opens Profile ([Navigation](#navigation)): action buttons pair an icon with a text label, and filter chips and menu items may be text only. There are no fragile micro-gestures, and no floating form labels that vanish or shrink when tapped.
 - **Supportive Tactility**: Interactive controls are 48px to 56px tall, with friendly rounded corners and borders that clearly separate interactive regions.
 - **Multimodal Feedback**: Visual cues never rely on color alone. Statuses, state changes, and warnings combine color with an icon and plain-language text.
 - **Calm Resilience**: Undo patterns and one-tap bridges to WhatsApp protect users from costly mistakes.
@@ -204,13 +204,13 @@ Hierarchy relies on **tonal layering and borders** instead of heavy shadows.
 One radius scale is used on every screen size:
 - **sm (`6px`)**: Small tags and indicator pips.
 - **md (`8px`)**: Inputs, selects, checkboxes, radio tiles, and nested rows.
-- **lg (`12px`)**: Buttons and cards.
-- **xl (`16px`)**: Top-level containers, bottom sheets (top corners), and dialogs.
+- **lg (`12px`)**: Buttons, item cards, and list rows.
+- **xl (`16px`)**: Section-level cards and other top-level containers, bottom sheets (top corners), and dialogs.
 - **full (`9999px`)**: Status chips, filter chips, avatars, and the floating **+ Agregar** button.
 
 ## Components
 
-Components are shadcn/ui components in `src/components/ui`, styled with these tokens. Icons come from `lucide-react`; the Material Symbols names in the Stitch code are only hints. `lucide-react` has no WhatsApp logo, so WhatsApp buttons use a message icon with the text "Escribir por WhatsApp".
+Components are shadcn/ui components in `src/components/ui`, styled with these tokens. Icons come from `lucide-react`; the Material Symbols names in the Stitch code are only hints. `lucide-react` has no brand logos: WhatsApp buttons use a message icon with the text "Escribir por WhatsApp", and the Google button draws Google's logo in the code.
 
 ### Focus
 Every interactive element shows a visible focus ring on keyboard focus: `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.
@@ -221,30 +221,47 @@ Every interactive element shows a visible focus ring on keyboard focus: `focus-v
 - **Secondary**: `#FFFFFF` surface, `2px` `#CBD5E1` border, `#0F172A` text; hover `#F1F5F9`.
 - **WhatsApp**: `#15803D` fill, white text, message icon, text "Escribir por WhatsApp"; at least `52px` tall.
 - **Destructive**: `#FEF2F2` surface, `#991B1B` text, `1.5px` `#FCA5A5` border. Signing out is not a destructive action and uses the secondary style.
+- **Google**: the secondary style at `52px`, with Google's four-color "G" drawn in the code, since `lucide-react` has no brand logos.
+- **Disabled and Busy**: A disabled button drops to 60% opacity and ignores taps. While its action runs, a button is disabled or marked busy for screen readers. Save, Sign out, Continue with Google, and One last step's **Continue** also change their text to say what is happening, and **Continue** shows a spinning loader when the user hasn't asked for less motion.
 
 ### Status Chips
 - **Shape**: `rounded-full`, at least `32px` tall, padding `6px 14px`.
 - **Content**: The status icon and label in `16px` semibold, using the tokens in [Status Color Pairing Rules](#status-color-pairing-rules).
 - Chips that only show a status are not interactive. Filter chips are buttons and follow the 48px rule.
+- **Filter Chips**: At least `48px` tall, `rounded-full`, `1.5px` border, padding `8px 16px`, `16px` semibold text. Unchosen, a chip is white with a `#CBD5E1` border and turns `#F1F5F9` on hover; a status filter wears its status's colors and shows its count, such as "Reservado (2)". The chosen chip is filled with `#0D5F4D` and white text. The color changes at once, with no transition.
+- **Chip Rows**: Each row of filter chips has a `label-lg` label above it in `#334155` and wraps onto more lines instead of scrolling sideways.
 
 ### Input Fields & Selectors
 - **Size**: At least `50px` tall, padding `14px 16px`, text `16px` to `17px` (which also prevents zoom on iOS Safari).
 - **Labels**: Always visible above the field in `label-lg`, with optional help text below. Character counters appear only near a field's limit (BR-32, [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors)).
 - **Borders**: Resting `1.5px` `#64748B`; focus `2px` `#0D5F4D`; error `2px` `#991B1B` with a warning icon and a plain-language message under the field.
 - **Dates**: native date picker, displayed in the user's language format.
+- **Selects**: Native selects with the input's style, so the phone's own picker opens. The language select on One last step draws its own chevron, `16px` from the right edge; the phone field's country select keeps the browser's arrow.
+- **Leading Icon**: The quick-add field on Lists shows a decorative cart icon `16px` inside its left edge, and its text starts after the icon.
+- **Phone Field** (`src/components/phone-field.tsx`): The WhatsApp number as one group: a `label-lg` legend marked `*`, then a country select and the number field, each with its own `body-md` label. From `640px` they sit side by side, the country taking two fifths of the width; below, they stack. The country list has every country with its calling code, named by the browser in the page's language, and the number is formatted as the user types. One error message appears under the group.
 
 ### Checkboxes & Radio Controls
 - **Size**: `24px × 24px` box inside a row or tile at least `48px` tall; tapping the label toggles it.
 - **Style**: Unchecked: white with a `2px` `#64748B` border. Checked: `#0D5F4D` fill with a white check mark.
+- **Checkbox Tile**: On One last step, the whole terms row is the checkbox's label: a `#F1F5F9` tile with `8px` radius, `16px` padding, and `body-lg` text, with the box aligned to the first line.
+- **Language Switch** (`src/components/language-switch.tsx`): Español and English as two radio options side by side, each named in its own language, at least `48px` tall and `8px` apart; the arrow keys move between them. It has two looks:
+  - **Default** (Profile): a visible `label-lg` legend over a `#F1F5F9` track (`12px` radius, `4px` padding) split into two equal options with `8px` radius. The current language is filled with `#0D5F4D`, in white text with a check mark; the other turns white on hover.
+  - **Compact** (Welcome, top right): the legend is read only by screen readers. The track is a pill with a `1.5px` `#CBD5E1` border; the current language is a white pill with the Level 1 shadow and a `#0D5F4D` check mark, and the other is in `#334155` text.
+- **Switch** (`src/components/ui/switch.tsx`): An on/off track `56px × 32px`, `rounded-full`, with a `2px` `#64748B` border on `#F1F5F9`; when on, the track and border turn `#0D5F4D`. The `24px` white thumb has the Level 1 shadow. The tap area reaches `8px` beyond the track, so it is `48px` tall. On Profile, its label and help text sit to its left.
 
 ### Cards & List Rows
-- **Card**: `#FFFFFF`, `1.5px` `#CBD5E1` border, `12px` radius, `16px` to `20px` padding.
+- **Card**: `#FFFFFF`, `1.5px` `#CBD5E1` border, `16px` to `20px` padding. Section-level cards, such as the account and settings cards, the quick-add card, the Welcome and One last step cards, and the empty state, use the `xl` (`16px`) radius; item cards and list rows use `lg` (`12px`).
 - **Item Card**: Item name in `headline-md` or `body-xl`, "Para {persona}", quantity, and the status chip at the top right. Actions such as Edit and Delete live on the item page, not on the card.
 - **List Rows**: Whole row tappable, at least `48px` tall, with a chevron (`›`) when it opens a page.
 - **Updated Tag**: An item edited after it was reserved shows an "Actualizado" tag in tertiary (`#C2410C`) to its buyer until they open it.
+- **Item Card Parts**: A `40px` circle on the left wears the status's colors and icon; it is decorative, since the chip names the status. The quantity is a small tag on `#EFF6FF` with `#1E3A8A` text and `6px` radius. An unavailable item's whole card takes the unavailable surface and border. The chip moves under the name when the name would get too narrow to read.
+- **Quick-Add Card** (Lists): A card (`16px` radius, `16px` padding) holding the `label-lg` label, the field with its leading cart icon, and a primary **Agregar** button on the same row. Errors and the character counter appear under the row.
+- **Account Card** (Profile): A card (`16px` radius, `20px` padding) with the user's initials in a `64px` `#0D5F4D` circle (`headline-md`, white), then the name in `headline-md` and the email in `body-md` `#334155` text after a mail icon in `#1E3A8A`. The name and email wrap rather than being cut off. The card is left out when the user has neither.
+- **Settings Card** (Profile): A card (`16px` radius, `20px` padding, `20px` between its parts) headed by a `headline-md` title with a `24px` icon before it: a message icon in `#15803D` for contact, sliders in `#0D5F4D` for preferences, and a user-settings icon in `#334155` for the account. Each card is a region named by its heading.
 
 ### Collapsible Groups & Sheets
 - **Collapsible Section Header**: Full-width bar at least `52px` tall with a disclosure arrow, title, and count (for example `▸ Enviados (8)`).
+- **Tinted Bar**: On Lists, the Shipped header uses the `#EFF6FF` surface with a `1.5px` border in `#1E3A8A` at 30% opacity (60% on hover), `16px` radius, and `headline-md` text; the arrow turns to point down when the section is open.
 - **Bottom Sheets**: `16px` top corners, a `36px × 5px` `#94A3B8` handle, a close button, and the confirm button fixed at the bottom. On desktop they open as centered dialogs.
 - **Sheet Focus**: When a sheet opens, at every screen size, keyboard focus goes to its close button. Below 768px, a sheet never moves first focus to a text field, because the on-screen keyboard would cover the sheet. First focus is never on a destructive action.
 
@@ -253,6 +270,28 @@ Confirms an action that succeeded, with the message that action defines; when it
 - **Style**: Accent surface `#ECFDF5`, `#065F46` text and check icon, `lg` (`12px`) radius, `12px 16px` padding, `body-md` text, and the Level 2 shadow.
 - **Placement**: Below 768px, full width inside the `16px` page margins, `16px` above the bottom bar. From 768px, at the bottom right of the content area, up to `400px` wide and `24px` from its edges. One toast at a time; a new one replaces the last.
 - **Close**: A **Cerrar** button with an X icon and its text, at least `48px × 48px`.
+
+### Dropdown Menu
+Built in `src/components/ui/dropdown-menu.tsx` on the Dropdown Menu primitive in `radix-ui`, and used by the group selector, the list menu, and the item page's menu.
+- **Style**: A white popover with a `1.5px` `#CBD5E1` border, `16px` radius, `6px` padding, and the Level 2 shadow. It is at least `224px` wide, never wider than the screen less `32px`, and scrolls when it is taller than the space available.
+- **Items**: At least `48px` tall, `body-lg` medium text, highlighted in `#F1F5F9`. In a group of choices, the chosen item's text and the check mark on its left are `#0D5F4D`. A `1px` `#CBD5E1` line separates groups, and a group label uses `body-md` semibold `#334155` text.
+- **List Menu** (Lists): The list's heading opens the menu. It is a full-width box at least `64px` tall, styled like the [tinted bar](#collapsible-groups--sheets), with a `body-md` caption over the list name in `headline-xl-mobile` (`headline-xl` from 768px) bold, and a chevron that turns over while the menu is open. The menu lists the group's lists and ends with New list.
+
+### Alerts & Callouts
+- **Form Alert** (`src/components/form-alert.tsx`): A message about the whole form, such as a failed save, at the top of the form: `#FEF2F2` surface, `1.5px` `#FCA5A5` border, `#991B1B` `body-md` text after a warning triangle, `12px` radius, `16px` padding. Screen readers announce it when it appears. Field errors stay under their field ([Input Fields & Selectors](#input-fields--selectors)).
+- **Information Callout**: Text that explains and never changes, on `#EFF6FF` with `#1E3A8A` text after an info icon, `12px` radius, `16px` padding. Profile shows one under the WhatsApp number in `body-md`, and Welcome one in `body-lg` when sign-in is unavailable.
+- **Help Callout** (One last step): The WhatsApp number's help text on `#ECFDF5` with `#065F46` text after a message icon, `8px` radius, `12px 16px` padding, `body-md` text.
+- **Saved Confirmation** (Profile): Once the WhatsApp number is saved, a check icon and the saved message appear beside the Save button in `#065F46`, in a region screen readers announce.
+
+### Product Tile
+Welcome and One last step open with a square `#0D5F4D` tile holding a white shopping-bag icon: `96px` with a `44px` icon on Welcome, `80px` with a `40px` icon on One last step, `16px` radius, and the Level 1 shadow.
+
+### Screen States
+The shared states from [UX §2.7](docs/02-UX-DESIGN.md#27-empty-states-loading-and-errors), in `src/components/screen-states.tsx`, and the loading skeleton.
+- **Empty State**: A centered card (`16px` radius, `32px` padding above and below, `20px` at the sides) with the icon in a `56px` `#ECFDF5` circle, guidance in `body-xl`, and an optional action button. From 1024px, the item side of Lists shows it as a slot for the item page instead: a `2px` dashed border on the canvas color, no shadow, and `28rem` tall, or the screen's height less `8rem` when that is shorter.
+- **Not Available**: The same answer for an address that doesn't exist and one the user can't see (BR-13), with no card: a `48px` slashed-circle icon in `#334155`, the message as a `headline-lg` heading, and a primary button to the user's main screen.
+- **No Group Notice**: Shown above every screen to a user with no active membership (BR-11, FR-08): a `#EFF6FF` box with a `1.5px` border in `#1E3A8A` at 30% opacity, `16px` radius, `16px` padding, a `24px` people icon, a `body-xl` semibold line, and a `body-lg` line.
+- **Loading Skeleton** (`src/components/ui/skeleton.tsx`): `#F1F5F9` blocks, with a `12px` radius unless a shape needs another, in the shapes of the content they stand in for, so nothing moves when it loads. They pulse only when the user hasn't asked for less motion and are hidden from screen readers. On Lists they mirror the list menu, the quick-add card, two filter rows, and three item cards, and the screen tells screen readers it is loading.
 
 ## Using the Stitch Screens
 
