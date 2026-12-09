@@ -1,6 +1,15 @@
 "use client";
 
-import { CheckCircle2Icon, LogOutIcon, SaveIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  InfoIcon,
+  LogOutIcon,
+  type LucideIcon,
+  MessageSquareIcon,
+  SaveIcon,
+  SlidersHorizontalIcon,
+  UserCogIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
@@ -13,6 +22,7 @@ import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/components/ui/utils";
 import { fields } from "@/shared/fields";
 import type { Language } from "@/shared/languages";
 
@@ -26,22 +36,30 @@ type Changes = {
   receiveEmails?: boolean;
 };
 
+// A settings card, with its icon beside the heading (design/stitch/12-profile).
 function Section({
   title,
+  icon: Icon,
+  iconClassName,
   children,
 }: {
   title: string;
+  icon: LucideIcon;
+  iconClassName: string;
   children: React.ReactNode;
 }) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className="border-border bg-card shadow-card flex flex-col gap-4 rounded-xl border-[1.5px] p-4 md:p-6"
+      className="border-border bg-card shadow-card flex flex-col gap-5 rounded-xl border-[1.5px] p-5"
     >
-      <h2 id={id} className="text-headline-md font-semibold">
-        {title}
-      </h2>
+      <div className="flex items-center gap-2">
+        <Icon className={cn("size-6 shrink-0", iconClassName)} aria-hidden />
+        <h2 id={id} className="text-headline-md font-semibold">
+          {title}
+        </h2>
+      </div>
       {children}
     </section>
   );
@@ -146,7 +164,11 @@ export function ProfileForm({
     <div className="flex flex-col gap-6">
       {alert && <FormAlert>{alert}</FormAlert>}
 
-      <Section title={t("contact")}>
+      <Section
+        title={t("contact")}
+        icon={MessageSquareIcon}
+        iconClassName="text-whatsapp"
+      >
         <form onSubmit={saveNumber} noValidate className="flex flex-col gap-4">
           <PhoneField
             initialValue={savedNumber}
@@ -158,9 +180,10 @@ export function ProfileForm({
             error={numberError}
             disabled={pending === "whatsappNumber"}
           />
-          <p className="text-body-md text-muted-foreground">
-            {t("whatsappHelp")}
-          </p>
+          <div className="bg-secondary text-body-md text-secondary-foreground flex items-start gap-3 rounded-lg p-4">
+            <InfoIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
+            <p>{t("whatsappHelp")}</p>
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <Button
               type="submit"
@@ -184,7 +207,11 @@ export function ProfileForm({
         </form>
       </Section>
 
-      <Section title={t("preferences")}>
+      <Section
+        title={t("preferences")}
+        icon={SlidersHorizontalIcon}
+        iconClassName="text-primary"
+      >
         <LanguageSwitch
           value={language}
           disabled={pending === "language"}
@@ -211,7 +238,11 @@ export function ProfileForm({
         </div>
       </Section>
 
-      <Section title={t("account")}>
+      <Section
+        title={t("account")}
+        icon={UserCogIcon}
+        iconClassName="text-muted-foreground"
+      >
         <Button
           variant="secondary"
           className="w-full"
