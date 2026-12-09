@@ -39,7 +39,7 @@ export default async function ProfilePage() {
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {me.name && (
-              <p className="text-headline-md font-bold break-words">
+              <p className="text-headline-md font-semibold break-words">
                 {me.name}
               </p>
             )}

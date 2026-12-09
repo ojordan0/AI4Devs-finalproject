@@ -56,7 +56,7 @@ function Section({
     >
       <div className="flex items-center gap-2">
         <Icon className={cn("size-6 shrink-0", iconClassName)} aria-hidden />
-        <h2 id={id} className="text-headline-md font-bold">
+        <h2 id={id} className="text-headline-md font-semibold">
           {title}
         </h2>
       </div>
